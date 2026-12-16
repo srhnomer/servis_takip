@@ -25,6 +25,10 @@ drop trigger if exists tickets_touch on public.tickets;
 create trigger tickets_touch before update on public.tickets
   for each row execute function public.touch_updated_at();
 
+-- API erişimi: sadece giriş yapmış kullanıcılara (anonim erişim yok)
+revoke all on public.stations, public.tickets from anon;
+grant select, insert, update, delete on public.stations, public.tickets to authenticated;
+
 -- Satır güvenliği: sadece giriş yapmış kullanıcılar okuyup yazabilir
 alter table public.stations enable row level security;
 alter table public.tickets  enable row level security;
