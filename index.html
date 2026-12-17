@@ -49,7 +49,7 @@ header p{margin:6px 0 0;color:#b9bec8}
  <div class="wrap">
   <div class="top">
    <div><h1>Servis takip</h1><p>Şarj istasyonu ve batarya sistemlerinde arızalar, müdahaleler ve parça değişimleri tek yerde</p></div>
-   <div class="acts"><span id="who" style="align-self:center;color:#b9bec8;font-size:14px"></span><button id="bOut" type="button" hidden>Çıkış</button><button id="bNewS" type="button">+ Cihaz</button><button id="bNewT" class="pri" type="button">+ Yeni arıza / bakım</button></div>
+   <div class="acts"><span id="who" style="align-self:center;color:#b9bec8;font-size:14px"></span><button id="bPw" type="button" hidden>Şifre</button><button id="bOut" type="button" hidden>Çıkış</button><button id="bNewS" type="button">+ Cihaz</button><button id="bNewT" class="pri" type="button">+ Yeni arıza / bakım</button></div>
   </div>
   <div class="kpi" id="kpi"></div>
   <div class="metro scroll" aria-label="İş akışı durumları"><div class="track" id="metro"></div></div>
@@ -86,6 +86,8 @@ tbody tr[data-id]{cursor:pointer}tbody tr[data-id]:hover{background:var(--soft)}
    <select id="fCT" aria-label="Cihaz türü"><option value="">Tüm cihazlar</option></select>
    <select id="fD" aria-label="Durum"></select>
    <select id="fTur" aria-label="Tür"><option value="">Tüm türler</option><option>Arıza</option><option>Bakım</option></select>
+   <select id="fA" aria-label="Teknisyen"><option value="">Tüm teknisyenler</option></select>
+   <select id="fSort" aria-label="Sıralama"><option value="yeni">En yeni önce</option><option value="eski">En eski önce</option><option value="oncelik">Önceliğe göre</option><option value="bekleyen">En uzun bekleyen</option></select>
    <button id="bCsv" type="button">CSV indir</button>
   </div>
   <table class="stack"><thead><tr><th>Konum</th><th>Açılış</th><th>Cihaz</th><th>Kategori</th><th>Öncelik</th><th>Durum</th><th>Atanan</th><th>Müdahale</th></tr></thead><tbody id="tb"><tr><td colspan="8" class="empty">Kayıtlar yükleniyor…</td></tr></tbody></table>
@@ -153,7 +155,7 @@ details[open]{padding-bottom:14px}
   <div class="info" id="tInfo"></div>
   <div class="row">
    <label>Durum<select id="tDurum"></select></label>
-   <label>Atanan teknisyen<input id="tAtanan" type="text"></label>
+   <label>Atanan teknisyen<input id="tAtanan" type="text" list="dlTek"></label>
    <button id="tSave" class="pri" type="button">Güncelle</button>
   </div>
   <h3 class="s">Müdahaleler</h3>
@@ -162,7 +164,7 @@ details[open]{padding-bottom:14px}
    <form id="fM">
     <label>Tarih ve saat<input name="tarih" type="datetime-local" required></label>
     <label>Müdahale tipi<select name="tip"><option>Uzaktan</option><option>Saha</option></select></label>
-    <label>Teknisyen<input name="teknisyen" type="text" required></label>
+    <label>Teknisyen<input name="teknisyen" type="text" list="dlTek" required></label>
     <label>Süre (dakika)<input name="sureDk" type="number" min="0" step="5"></label>
     <label class="w">Tespit edilen neden<input name="neden" type="text" placeholder="Örn. güç kartı arızası, BMS iletişim hatası, hücre dengesizliği"></label>
     <label class="w">Yapılan işlem<textarea name="islem" required placeholder="Örn. uzaktan reset atıldı, firmware 2.4.1'e güncellendi"></textarea></label>
@@ -171,7 +173,7 @@ details[open]{padding-bottom:14px}
     <div class="w"><button class="pri" type="submit">Müdahaleyi kaydet</button></div>
    </form>
   </details>
-  <div class="foot"><button id="tOpenS" type="button">Cihaz geçmişi</button><button id="tDel" class="dan" type="button">Kaydı sil</button></div>
+  <div class="foot"><span class="bl"><button id="tEdit" type="button">Kaydı düzenle</button><button id="tPrint" type="button">Servis formu yazdır</button><button id="tOpenS" type="button">Cihaz geçmişi</button></span><button id="tDel" class="dan" type="button">Kaydı sil</button></div>
  </div>
 </dialog>
 
@@ -193,11 +195,11 @@ details[open]{padding-bottom:14px}
    <input type="hidden" name="sid">
    <label>Cihaz türü<select name="ctur"></select></label>
    <label>Seri no<input name="seri" type="text" required></label>
-   <label>Model<input name="model" type="text"></label>
+   <label>Model<input name="model" type="text" list="dlMod"></label>
    <label>Tip<input name="tip" type="text" list="tipList" placeholder="Örn. AC, DC, LFP, NMC"><datalist id="tipList"></datalist></label>
    <label>Güç (kW)<input name="guc" type="number" min="0" step="0.1"></label>
    <label>Kapasite (kWh)<input name="kap" type="number" min="0" step="0.1" placeholder="Bataryalar için"></label>
-   <label>Müşteri<input name="musteri" type="text"></label>
+   <label>Müşteri<input name="musteri" type="text" list="dlMus"></label>
    <label>Yazılım sürümü<input name="fw" type="text"></label>
    <label class="w">Konum / adres<input name="adres" type="text"></label>
    <label>Kurulum tarihi<input name="kurulum" type="date"></label>
@@ -208,19 +210,20 @@ details[open]{padding-bottom:14px}
 </dialog>
 
 <dialog id="dTF">
- <div class="dh"><h2>Yeni kayıt</h2><button class="x" type="button" data-close aria-label="Kapat">×</button></div>
+ <div class="dh"><h2 id="tfHead">Yeni kayıt</h2><button class="x" type="button" data-close aria-label="Kapat">×</button></div>
  <div class="db">
   <form id="fT">
+   <input type="hidden" name="tid">
    <label class="w">Cihaz<select name="istasyon" required></select></label>
    <label>Kayıt türü<select name="tur"><option>Arıza</option><option>Bakım</option></select></label>
    <label>Bildirim zamanı<input name="acilis" type="datetime-local" required></label>
    <label>Bildirim kanalı<select name="kanal"></select></label>
-   <label>Bildiren kişi<input name="bildiren" type="text"></label>
+   <label>Bildiren kişi<input name="bildiren" type="text" list="dlBil"></label>
    <label>Kategori<select name="kategori"></select></label>
    <label>Öncelik<select name="oncelik"></select></label>
-   <label>Atanan teknisyen<input name="atanan" type="text"></label>
+   <label>Atanan teknisyen<input name="atanan" type="text" list="dlTek"></label>
    <label class="w">Açıklama<textarea name="aciklama" required placeholder="Müşterinin bildirdiği sorun, hata kodu, ekranda görünen mesaj…"></textarea></label>
-   <div class="w"><button class="pri" type="submit">Kaydı aç</button></div>
+   <div class="w"><button class="pri" type="submit" id="tfBtn">Kaydı aç</button></div>
   </form>
  </div>
 </dialog>
@@ -237,6 +240,40 @@ details[open]{padding-bottom:14px}
  </div>
 </dialog>
 
+<dialog id="dPw">
+ <div class="dh"><h2>Şifre değiştir</h2><button class="x" type="button" data-close aria-label="Kapat">×</button></div>
+ <div class="db">
+  <form id="fPw">
+   <label class="w">Yeni şifre<input name="p1" type="password" minlength="8" autocomplete="new-password" required></label>
+   <label class="w">Yeni şifre (tekrar)<input name="p2" type="password" minlength="8" autocomplete="new-password" required></label>
+   <p class="w k" style="margin:0;font-size:14px">En az 8 karakter. Harf ve rakam karışık bir şifre seçin.</p>
+   <p id="pwErr" class="w" style="color:var(--red);margin:0" role="alert"></p>
+   <div class="w"><button class="pri" type="submit">Şifreyi değiştir</button></div>
+  </form>
+ </div>
+</dialog>
+
+<datalist id="dlTek"></datalist><datalist id="dlMus"></datalist><datalist id="dlMod"></datalist><datalist id="dlPar"></datalist><datalist id="dlBil"></datalist>
+<div id="print" aria-hidden="true"></div>
+<style>
+.bl{display:flex;gap:8px;flex-wrap:wrap}
+small.sla{color:var(--red);font-weight:600}
+.tl .md{float:right;min-height:32px;padding:0 10px;font-size:13px;background:transparent;color:var(--mut);border:1px solid var(--line)}
+.tl .md[data-arm]{color:var(--red);border-color:var(--red)}
+#print{display:none}
+@media print{
+ body.printing>*:not(#print){display:none!important}
+ body.printing #print{display:block;color:#000;background:#fff;font:11pt/1.45 Figtree,Arial,sans-serif}
+ @page{size:A4;margin:14mm}
+ #print h1{font-size:20pt;margin:0}#print h2{font-size:12pt;margin:14px 0 6px;border-bottom:1.5px solid #000;padding-bottom:3px}
+ #print .ph{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #000;padding-bottom:8px;margin-bottom:6px}
+ #print table{width:100%;border-collapse:collapse;font-size:10pt}
+ #print td,#print th{border:1px solid #999;padding:4px 6px;text-align:left;vertical-align:top}
+ #print th{background:#eee;width:24%}
+ #print .sig{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:28px}
+ #print .sig div{border-top:1px solid #000;padding-top:4px;height:70px}
+}
+</style>
 <div id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
@@ -255,10 +292,11 @@ const ctOf=s=>s&&s.ctur||'Şarj istasyonu';
 const cap=s=>[s.tip,s.guc?s.guc+' kW':'',s.kap?s.kap+' kWh':''].filter(Boolean).join(' · ');
 const KANAL=['Telefon','E-posta','Müşteri uygulaması','Otomatik alarm (CSMS)','Saha ekibi','Planlı bakım'];
 const ONC=['Düşük','Normal','Yüksek','Kritik'];
+const SLA={'Kritik':4,'Yüksek':24,'Normal':72,'Düşük':168};
 const SONUC={'Çözüldü':'Çözüldü','Devam ediyor':'İnceleniyor','Parça gerekiyor':'Parça bekleniyor','Saha ziyareti gerekiyor':'Saha ziyareti planlandı'};
 const S={stations:new Map(),tickets:new Map()};
 const got={stations:false,tickets:false};
-let db=null,dl=null,mem=false,curT=null,curS=null;
+let curT=null,curS=null,me='';
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -276,9 +314,12 @@ const toast=(t,fn)=>{const e=$('#toast');const dlg=[...document.querySelectorAll
 $('#toast').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.currentTarget.onclick)e.currentTarget.onclick()});
 const errMsg=e=>e&&e.code==='invalid_argument'?'Kaydedilemedi: bu sayfada kayıt yetkiniz olmayabilir.':e&&e.code==='quota_exceeded'?'Kayıt sınırı doldu; eski kayıtları silin.':'Kaydedilemedi, tekrar deneyin.';
 const tickets=()=>[...S.tickets].map(([id,t])=>({id,...t}));
+const isOpen=t=>!KAPALI.includes(t.durum);
+const late=t=>isOpen(t)&&(Date.now()-ms(t.acilis))>(SLA[t.oncelik]||72)*36e5;
+const ageTxt=t=>isOpen(t)?(late(t)?'Süre aşıldı · ':'')+dur(Date.now()-ms(t.acilis))+' açık':t.kapanis?'Çözüm: '+dur(ms(t.kapanis)-ms(t.acilis)):'';
 
 async function save(col,id,obj){
- obj={...obj,guncelleme:nowL()};
+ obj={...obj,guncelleme:nowL(),guncelleyen:me};
  const{error}=await sb.from(col).upsert({id,data:obj});
  if(error){toast('Kaydedilemedi: '+error.message);throw error}
  S[col].set(id,obj);renderAll();
@@ -299,21 +340,23 @@ function twoClick(btn,label,fn){
 /* ---------- render ---------- */
 function renderHead(){
  const T=tickets(),open=T.filter(t=>!KAPALI.includes(t.durum));
- const urgent=open.filter(t=>t.oncelik==='Kritik'||t.oncelik==='Yüksek').length;
+ const urgent=open.filter(late).length;
  const cl=T.filter(t=>t.kapanis);const avg=cl.length?cl.reduce((a,t)=>a+(ms(t.kapanis)-ms(t.acilis)),0)/cl.length:NaN;
  const rt=cl.filter(t=>t.cozumTipi);const rem=rt.length?Math.round(rt.filter(t=>t.cozumTipi==='Uzaktan').length/rt.length*100):null;
- $('#kpi').innerHTML=[[open.length,'Açık iş'],[urgent,'Yüksek / kritik açık'],[dur(avg),'Ortalama çözüm süresi'],[rem==null?'—':'%'+rem,'Uzaktan çözülen']].map(([b,s])=>`<div><b>${esc(b)}</b><span>${s}</span></div>`).join('');
+ $('#kpi').innerHTML=[[open.length,'Açık iş'],[urgent,'Süresi aşan açık iş'],[dur(avg),'Ortalama çözüm süresi'],[rem==null?'—':'%'+rem,'Uzaktan çözülen']].map(([b,s])=>`<div><b>${esc(b)}</b><span>${s}</span></div>`).join('');
  const fd=$('#fD').value;
  $('#metro').innerHTML=DURUM.map(d=>`<button type="button" class="stop${fd===d?' on':''}" data-d="${esc(d)}" style="--c:${DCOL[d]}"><i></i><b>${T.filter(t=>t.durum===d).length}</b><span>${esc(d)}</span></button>`).join('');
 }
-function match(t,q){if(!q)return true;const s=st(t.istasyon);return [t.no,t.kategori,t.aciklama,t.atanan,t.bildiren,s.seri,s.model,s.musteri,s.adres].join(' ').toLocaleLowerCase('tr').includes(q)}
+function match(t,q){if(!q)return true;const s=st(t.istasyon);return [t.no,t.acan,t.kategori,t.aciklama,t.atanan,t.bildiren,s.seri,s.model,s.musteri,s.adres].join(' ').toLocaleLowerCase('tr').includes(q)}
 function renderTickets(){
  const tb=$('#tb');
  if(!got.tickets){return}
- const q=$('#q').value.trim().toLocaleLowerCase('tr'),fd=$('#fD').value,ft=$('#fTur').value,fc=$('#fCT').value;
- const arr=tickets().filter(t=>(!fd||(fd==='acik'?!KAPALI.includes(t.durum):t.durum===fd))&&(!ft||t.tur===ft)&&(!fc||ctOf(st(t.istasyon))===fc)&&match(t,q)).sort((a,b)=>String(b.acilis).localeCompare(String(a.acilis)));
+ const q=$('#q').value.trim().toLocaleLowerCase('tr'),fd=$('#fD').value,ft=$('#fTur').value,fc=$('#fCT').value,fa=$('#fA').value,so=$('#fSort').value;
+ const byNew=(a,b)=>String(b.acilis).localeCompare(String(a.acilis));
+ const SORT={yeni:byNew,eski:(a,b)=>-byNew(a,b),oncelik:(a,b)=>(ONC.indexOf(b.oncelik)-ONC.indexOf(a.oncelik))||byNew(a,b),bekleyen:(a,b)=>(isOpen(b)-isOpen(a))||-byNew(a,b)};
+ const arr=tickets().filter(t=>(!fd||(fd==='acik'?isOpen(t):fd==='gec'?late(t):t.durum===fd))&&(!ft||t.tur===ft)&&(!fc||ctOf(st(t.istasyon))===fc)&&(!fa||t.atanan===fa)&&match(t,q)).sort(SORT[so]||byNew);
  if(!arr.length){tb.innerHTML=`<tr><td colspan="8" class="empty">${S.tickets.size?'Filtreye uyan kayıt yok.':S.stations.size?'Henüz kayıt yok. “+ Yeni arıza / bakım” ile ilk kaydı açın.':'Henüz kayıt yok. Önce “+ Cihaz” ile bir şarj istasyonu ya da batarya ekleyin, sonra arıza açın.'}</td></tr>`;return}
- tb.innerHTML=arr.map(t=>{const s=st(t.istasyon);return `<tr data-id="${esc(t.id)}" tabindex="0" title="${esc(t.no)}"><td><b>${esc(s.adres||'Konum girilmemiş')}</b><small>${esc(t.tur)}</small></td><td>${fmt(t.acilis)}</td><td>${esc(s.seri)}<small>${esc(ctOf(s)==='Şarj istasyonu'?'Şarj ist.':'Batarya')}${s.musteri?' · '+esc(s.musteri):''}</small></td><td>${esc(t.kategori)}</td><td><span class="pr ${esc(t.oncelik)}">${esc(t.oncelik)}</span></td><td>${pill(t.durum)}</td><td>${esc(t.atanan||'—')}</td><td>${(t.mudahaleler||[]).length}</td></tr>`}).join('');
+ tb.innerHTML=arr.map(t=>{const s=st(t.istasyon);return `<tr data-id="${esc(t.id)}" tabindex="0" title="${esc(t.no)}"><td><b>${esc(s.adres||'Konum girilmemiş')}</b><small>${esc(t.tur)}</small></td><td>${fmt(t.acilis)}<small${late(t)?' class="sla"':''}>${esc(ageTxt(t))}</small></td><td>${esc(s.seri)}<small>${esc(ctOf(s)==='Şarj istasyonu'?'Şarj ist.':'Batarya')}${s.musteri?' · '+esc(s.musteri):''}</small></td><td>${esc(t.kategori)}</td><td><span class="pr ${esc(t.oncelik)}">${esc(t.oncelik)}</span></td><td>${pill(t.durum)}</td><td>${esc(t.atanan||'—')}</td><td>${(t.mudahaleler||[]).length}</td></tr>`}).join('');
 }
 function renderStations(){
  const sb=$('#sb');if(!got.stations)return;
@@ -347,9 +390,9 @@ function fillT(){
  const t=S.tickets.get(curT);if(!t){$('#dT').close();return}
  const s=st(t.istasyon);
  $('#tHead').innerHTML=`${esc(t.no)} ${pill(t.durum)}`;
- $('#tInfo').innerHTML=infoGrid([['Cihaz',`<b>${esc(s.seri)}</b><small>${esc(ctOf(s))}</small>`],['Model',esc(s.model||'—')],['Müşteri',esc(s.musteri||'—')],['Konum',esc(s.adres||'—')],['Tür / kategori',esc(t.tur+' · '+t.kategori)],['Öncelik',`<span class="pr ${esc(t.oncelik)}">${esc(t.oncelik)}</span>`],['Bildirim',fmt(t.acilis)+' · '+esc(t.kanal||'')],['Bildiren',esc(t.bildiren||'—')],['Çözüm',t.kapanis?esc((t.cozumTipi||'')+' · ')+fmt(t.kapanis)+' · '+esc(dur(ms(t.kapanis)-ms(t.acilis))):'—'],['Açıklama',esc(t.aciklama),1]]);
+ $('#tInfo').innerHTML=infoGrid([['Cihaz',`<b>${esc(s.seri)}</b><small>${esc(ctOf(s))}</small>`],['Model',esc(s.model||'—')],['Müşteri',esc(s.musteri||'—')],['Konum',esc(s.adres||'—')],['Tür / kategori',esc(t.tur+' · '+t.kategori)],['Öncelik',`<span class="pr ${esc(t.oncelik)}">${esc(t.oncelik)}</span><small${late(t)?' class="sla"':''}>Hedef ${SLA[t.oncelik]||72} sa · ${esc(ageTxt(t))}</small>`],['Bildirim',fmt(t.acilis)+' · '+esc(t.kanal||'')],['Bildiren',esc(t.bildiren||'—')],['Kaydı açan',esc(t.acan||'—')],['Çözüm',t.kapanis?esc((t.cozumTipi||'')+' · ')+fmt(t.kapanis)+' · '+esc(dur(ms(t.kapanis)-ms(t.acilis))):'—'],['Açıklama',esc(t.aciklama),1]]);
  const M=[...(t.mudahaleler||[])].sort((a,b)=>String(a.tarih).localeCompare(String(b.tarih)));
- $('#tLine').innerHTML=M.length?M.map(m=>{const P=m.parcalar||[];return `<li style="--c:${m.tip==='Uzaktan'?'var(--blue)':'var(--amber)'}"><div class="lt">${fmt(m.tarih)} · <b>${esc(m.tip==='Saha'?'Saha ziyareti':'Uzaktan müdahale')}</b> · ${esc(m.teknisyen)}${m.sureDk?' · '+esc(m.sureDk)+' dk':''}</div>${m.neden?`<div><span class="k">Neden:</span> ${esc(m.neden)}</div>`:''}<div><span class="k">İşlem:</span> ${esc(m.islem)}</div>${P.length?`<table class="pt"><thead><tr><th>Parça</th><th>Çıkan seri</th><th>Takılan seri</th><th>Garanti</th></tr></thead><tbody>${P.map(p=>`<tr><td>${esc(p.ad)}</td><td>${esc(p.eskiSeri||'—')}</td><td>${esc(p.yeniSeri||'—')}</td><td>${p.garanti?'Evet':'Hayır'}</td></tr>`).join('')}</tbody></table>`:''}<div><span class="k">Sonuç:</span> ${esc(m.sonuc)}</div></li>`}).join(''):'<li style="--c:var(--line)"><span class="k">Henüz müdahale girilmedi.</span></li>';
+ $('#tLine').innerHTML=M.length?M.map(m=>{const P=m.parcalar||[];return `<li style="--c:${m.tip==='Uzaktan'?'var(--blue)':'var(--amber)'}"><button type="button" class="md" data-m="${esc(m.id)}">Sil</button><div class="lt">${fmt(m.tarih)} · <b>${esc(m.tip==='Saha'?'Saha ziyareti':'Uzaktan müdahale')}</b> · ${esc(m.teknisyen)}${m.sureDk?' · '+esc(m.sureDk)+' dk':''}${m.kaydeden?' · giren: '+esc(m.kaydeden):''}</div>${m.neden?`<div><span class="k">Neden:</span> ${esc(m.neden)}</div>`:''}<div><span class="k">İşlem:</span> ${esc(m.islem)}</div>${P.length?`<table class="pt"><thead><tr><th>Parça</th><th>Çıkan seri</th><th>Takılan seri</th><th>Garanti</th></tr></thead><tbody>${P.map(p=>`<tr><td>${esc(p.ad)}</td><td>${esc(p.eskiSeri||'—')}</td><td>${esc(p.yeniSeri||'—')}</td><td>${p.garanti?'Evet':'Hayır'}</td></tr>`).join('')}</tbody></table>`:''}<div><span class="k">Sonuç:</span> ${esc(m.sonuc)}</div></li>`}).join(''):'<li style="--c:var(--line)"><span class="k">Henüz müdahale girilmedi.</span></li>';
 }
 function fillS(){
  const s=S.stations.get(curS);if(!s){$('#dS').close();return}
@@ -370,7 +413,13 @@ function renderSample(){
  e.innerHTML='<span>Listede deneme için eklenmiş örnek kayıtlar var.</span><button type="button" id="bSmp">Örnek kayıtları sil</button>';
  twoClick($('#bSmp'),'Örnek kayıtları sil',async()=>{for(const[id,x]of[...S.tickets])if(x.ornek)await del('tickets',id);for(const[id,x]of[...S.stations])if(x.ornek)await del('stations',id);toast('Örnek kayıtlar silindi')});
 }
-function renderAll(){renderHead();renderTickets();renderStations();renderRap();renderSample();if($('#dT').open)fillT();if($('#dS').open)fillS()}
+function fillDL(id,a){const v=[...new Set(a.filter(Boolean).map(x=>String(x).trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr'));$(id).innerHTML=v.map(x=>`<option value="${esc(x)}"></option>`).join('');return v}
+function renderLists(){const T=tickets(),D=[...S.stations.values()];
+ const tek=fillDL('#dlTek',[...T.map(t=>t.atanan),...T.flatMap(t=>(t.mudahaleler||[]).map(m=>m.teknisyen))]);
+ fillDL('#dlMus',D.map(s=>s.musteri));fillDL('#dlMod',D.map(s=>s.model));fillDL('#dlBil',T.map(t=>t.bildiren));
+ fillDL('#dlPar',T.flatMap(t=>(t.mudahaleler||[]).flatMap(m=>(m.parcalar||[]).map(p=>p.ad))));
+ const fa=$('#fA'),cur=fa.value;fa.innerHTML='<option value="">Tüm teknisyenler</option>'+tek.map(x=>`<option>${esc(x)}</option>`).join('');fa.value=tek.includes(cur)?cur:''}
+function renderAll(){renderLists();renderHead();renderTickets();renderStations();renderRap();renderSample();if($('#dT').open)fillT();if($('#dS').open)fillS()}
 
 /* ---------- views ---------- */
 function show(){const v=['arizalar','cihazlar','raporlar'].includes(location.hash.slice(1))?location.hash.slice(1):'arizalar';
@@ -378,20 +427,20 @@ function show(){const v=['arizalar','cihazlar','raporlar'].includes(location.has
  for(const a of document.querySelectorAll('nav a'))a.toggleAttribute('aria-current',a.dataset.v===v)}
 addEventListener('hashchange',show);show();
 
-$('#fD').innerHTML='<option value="">Tüm durumlar</option><option value="acik">Açık işler</option>'+DURUM.map(d=>`<option>${esc(d)}</option>`).join('');
+$('#fD').innerHTML='<option value="">Tüm durumlar</option><option value="acik">Açık işler</option><option value="gec">Süresi aşan işler</option>'+DURUM.map(d=>`<option>${esc(d)}</option>`).join('');
 $('#tDurum').innerHTML=opts(DURUM);
 const fT=$('#fT');fT.kanal.innerHTML=opts(KANAL);
 $('#fCT').innerHTML+=opts(CT);$('#fST').innerHTML+=opts(CT);$('#fS').ctur.innerHTML=opts(CT);
 const setTips=()=>{$('#tipList').innerHTML=opts(TIPS[$('#fS').ctur.value]||[])};$('#fS').ctur.addEventListener('change',setTips);
 const setKat=()=>{const v=fT.kategori.value;const K=KATS[ctOf(S.stations.get(fT.istasyon.value))];fT.kategori.innerHTML=opts(K);if(fT.tur.value==='Bakım')fT.kategori.value='Periyodik bakım';else if(K.includes(v))fT.kategori.value=v};fT.istasyon.addEventListener('change',setKat);fT.oncelik.innerHTML=opts(ONC);fT.oncelik.value='Normal';
-['#q','#fD','#fTur','#fCT'].forEach(s=>$(s).addEventListener('input',()=>{renderTickets();renderHead()}));
+['#q','#fD','#fTur','#fCT','#fA','#fSort'].forEach(s=>$(s).addEventListener('input',()=>{renderTickets();renderHead()}));
 $('#qs').addEventListener('input',renderStations);$('#fST').addEventListener('input',renderStations);
 $('#metro').addEventListener('click',e=>{const b=e.target.closest('.stop');if(!b)return;$('#fD').value=$('#fD').value===b.dataset.d?'':b.dataset.d;if(location.hash!=='#arizalar')location.hash='arizalar';renderTickets();renderHead()});
 for(const b of document.querySelectorAll('[data-close]'))b.addEventListener('click',()=>b.closest('dialog').close());
 const rowOpen=(el,fn)=>{el.addEventListener('click',e=>{const r=e.target.closest('[data-id]');if(r)fn(r.dataset.id)});el.addEventListener('keydown',e=>{if(e.key==='Enter'){const r=e.target.closest('[data-id]');if(r)fn(r.dataset.id)}})};
 
 /* ticket detail */
-function partRow(){const d=document.createElement('div');d.className='prow';d.innerHTML='<input placeholder="Parça adı (örn. güç kartı, BMS kartı)" data-k="ad" aria-label="Parça adı"><input placeholder="Çıkan seri no" data-k="eskiSeri" aria-label="Çıkan seri no"><input placeholder="Takılan seri no" data-k="yeniSeri" aria-label="Takılan seri no"><label><input type="checkbox" data-k="garanti"> Garanti</label><button type="button" class="x" aria-label="Parçayı kaldır">×</button>';d.querySelector('button').onclick=()=>d.remove();$('#parts').append(d)}
+function partRow(){const d=document.createElement('div');d.className='prow';d.innerHTML='<input placeholder="Parça adı (örn. güç kartı, BMS kartı)" data-k="ad" aria-label="Parça adı" list="dlPar"><input placeholder="Çıkan seri no" data-k="eskiSeri" aria-label="Çıkan seri no"><input placeholder="Takılan seri no" data-k="yeniSeri" aria-label="Takılan seri no"><label><input type="checkbox" data-k="garanti"> Garanti</label><button type="button" class="x" aria-label="Parçayı kaldır">×</button>';d.querySelector('button').onclick=()=>d.remove();$('#parts').append(d)}
 $('#bPart').addEventListener('click',partRow);
 function openT(id){if(!S.tickets.has(id))return;curT=id;const t=S.tickets.get(id);$('#tDurum').value=t.durum;$('#tAtanan').value=t.atanan||'';const f=$('#fM');f.reset();f.tarih.value=nowL();f.teknisyen.value=t.atanan||'';$('#parts').innerHTML='';$('#mAdd').open=!(t.mudahaleler||[]).length;fillT();if($('#dS').open)$('#dS').close();if(!$('#dT').open)$('#dT').showModal()}
 rowOpen($('#tb'),openT);
@@ -400,12 +449,29 @@ $('#tSave').addEventListener('click',async()=>{const o=S.tickets.get(curT);if(!o
  try{await save('tickets',curT,t);toast('Kayıt güncellendi')}catch(e){}});
 $('#fM').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,o=S.tickets.get(curT);if(!o)return;
  const parcalar=[...document.querySelectorAll('#parts .prow')].map(r=>{const p={};r.querySelectorAll('[data-k]').forEach(i=>p[i.dataset.k]=i.type==='checkbox'?i.checked:i.value.trim());return p}).filter(p=>p.ad);
- const m={id:uid(),tarih:f.tarih.value,tip:f.tip.value,teknisyen:f.teknisyen.value.trim(),sureDk:Number(f.sureDk.value)||0,neden:f.neden.value.trim(),islem:f.islem.value.trim(),sonuc:f.sonuc.value,parcalar};
+ const m={id:uid(),kaydeden:me,tarih:f.tarih.value,tip:f.tip.value,teknisyen:f.teknisyen.value.trim(),sureDk:Number(f.sureDk.value)||0,neden:f.neden.value.trim(),islem:f.islem.value.trim(),sonuc:f.sonuc.value,parcalar};
  const t={...o,mudahaleler:[...(o.mudahaleler||[]),m],durum:SONUC[m.sonuc]};
  if(!t.atanan)t.atanan=m.teknisyen;
  if(m.sonuc==='Çözüldü'){t.kapanis=m.tarih;t.cozumTipi=m.tip==='Saha'?'Sahada':'Uzaktan'}else{t.kapanis='';t.cozumTipi=''}
  try{await save('tickets',curT,t);f.reset();f.tarih.value=nowL();f.teknisyen.value=m.teknisyen;$('#parts').innerHTML='';$('#mAdd').open=false;$('#tDurum').value=t.durum;$('#tAtanan').value=t.atanan;toast('Müdahale kaydedildi')}catch(e){}});
 twoClick($('#tDel'),'Kaydı sil',async()=>{await del('tickets',curT);$('#dT').close();toast('Kayıt silindi')});
+$('#tEdit').addEventListener('click',()=>openTF(null,curT));
+$('#tLine').addEventListener('click',async e=>{const b=e.target.closest('.md');if(!b)return;
+ if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Emin misiniz?';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='Sil'}},4000);return}
+ const o=S.tickets.get(curT);if(!o)return;const t={...o,mudahaleler:(o.mudahaleler||[]).filter(m=>m.id!==b.dataset.m)};
+ try{await save('tickets',curT,t);toast('Müdahale silindi')}catch(e){}});
+$('#tPrint').addEventListener('click',()=>{const t=S.tickets.get(curT);if(!t)return;const s=st(t.istasyon);
+ const row=(k,v)=>`<tr><th>${k}</th><td>${v}</td></tr>`;
+ const M=[...(t.mudahaleler||[])].sort((a,b)=>String(a.tarih).localeCompare(String(b.tarih)));
+ const P=M.flatMap(m=>(m.parcalar||[]).map(p=>({...p,tarih:m.tarih})));
+ $('#print').innerHTML=`<div class="ph"><div><h1>Servis formu</h1><div>${esc(t.tur)} kaydı</div></div><div style="text-align:right"><b>${esc(t.no)}</b><br>Yazdırma: ${fmt(nowL())}</div></div>
+ <h2>Cihaz</h2><table>${row('Seri no',esc(s.seri))+row('Cihaz türü',esc(ctOf(s)))+row('Model / tip',esc([s.model,cap(s)].filter(Boolean).join(' · ')||'—'))+row('Müşteri',esc(s.musteri||'—'))+row('Konum',esc(s.adres||'—'))+row('Garanti bitişi',fmt(s.garanti))}</table>
+ <h2>Bildirim</h2><table>${row('Bildirim zamanı',fmt(t.acilis))+row('Kanal / bildiren',esc([t.kanal,t.bildiren].filter(Boolean).join(' · ')||'—'))+row('Kategori / öncelik',esc(t.kategori+' · '+t.oncelik))+row('Açıklama',esc(t.aciklama))+row('Durum',esc(t.durum)+(t.kapanis?' · '+fmt(t.kapanis):''))}</table>
+ <h2>Yapılan müdahaleler</h2>${M.length?`<table><tr><th style="width:auto">Tarih</th><th style="width:auto">Tip</th><th style="width:auto">Teknisyen</th><th style="width:auto">Neden / yapılan işlem</th><th style="width:auto">Sonuç</th></tr>${M.map(m=>`<tr><td>${fmt(m.tarih)}</td><td>${esc(m.tip)}${m.sureDk?'<br>'+esc(m.sureDk)+' dk':''}</td><td>${esc(m.teknisyen)}</td><td>${m.neden?esc(m.neden)+'<br>':''}${esc(m.islem)}</td><td>${esc(m.sonuc)}</td></tr>`).join('')}</table>`:'<p>Müdahale kaydı yok.</p>'}
+ ${P.length?`<h2>Değişen parçalar</h2><table><tr><th style="width:auto">Parça</th><th style="width:auto">Çıkan seri</th><th style="width:auto">Takılan seri</th><th style="width:auto">Garanti</th></tr>${P.map(p=>`<tr><td>${esc(p.ad)}</td><td>${esc(p.eskiSeri||'—')}</td><td>${esc(p.yeniSeri||'—')}</td><td>${p.garanti?'Evet':'Hayır'}</td></tr>`).join('')}</table>`:''}
+ <div class="sig"><div>Teknisyen adı / imza</div><div>Müşteri adı / imza</div></div>`;
+ document.body.classList.add('printing');window.print();});
+addEventListener('afterprint',()=>document.body.classList.remove('printing'));
 $('#tOpenS').addEventListener('click',()=>{const t=S.tickets.get(curT);if(t&&S.stations.has(t.istasyon)){$('#dT').close();openS(t.istasyon)}});
 
 /* station */
@@ -420,30 +486,34 @@ $('#fS').addEventListener('submit',async e=>{e.preventDefault();const f=e.target
  if(dup){toast('Bu seri numarasıyla bir cihaz zaten kayıtlı. Kayıtlı cihazı açmak için tıklayın →',()=>{$('#dSF').close();openS(dup[0])});return}
  const old=S.stations.get(id)||{};const s={...old};for(const k of['ctur','model','tip','musteri','fw','adres','kurulum','garanti'])s[k]=f[k].value.trim();s.seri=seri;s.guc=f.guc.value?Number(f.guc.value):'';s.kap=f.kap.value?Number(f.kap.value):'';
  try{await save('stations',id,s);$('#dSF').close();toast('Cihaz kaydedildi');curS=id;fillS();$('#dS').showModal()}catch(e){}});
-twoClick($('#sDel'),'İstasyonu sil',async()=>{if(tickets().some(t=>t.istasyon===curS)){toast('Bu cihazın kayıtları var; önce kayıtları silin');return}await del('stations',curS);$('#dS').close();toast('Cihaz silindi')});
+twoClick($('#sDel'),'Cihazı sil',async()=>{if(tickets().some(t=>t.istasyon===curS)){toast('Bu cihazın kayıtları var; önce kayıtları silin');return}await del('stations',curS);$('#dS').close();toast('Cihaz silindi')});
 
 /* new ticket */
-function openTF(sid){const f=$('#fT');if(!S.stations.size){toast('Önce bir cihaz ekleyin');openSF();return}
- f.reset();f.oncelik.value='Normal';
+function openTF(sid,tid){const f=$('#fT');if(!S.stations.size){toast('Önce bir cihaz ekleyin');openSF();return}
+ f.reset();f.oncelik.value='Normal';f.tid.value=tid||'';$('#tfHead').textContent=tid?'Kaydı düzenle':'Yeni kayıt';$('#tfBtn').textContent=tid?'Değişiklikleri kaydet':'Kaydı aç';
  f.istasyon.innerHTML=[...S.stations].sort((a,b)=>String(a[1].seri).localeCompare(String(b[1].seri),'tr')).map(([id,s])=>`<option value="${esc(id)}">${esc(s.seri+(ctOf(s)==='Şarj istasyonu'?' (Şarj ist.)':' (Batarya)')+(s.musteri?' — '+s.musteri:'')+(s.adres?' · '+s.adres:''))}</option>`).join('');
- if(sid)f.istasyon.value=sid;setKat();f.acilis.value=nowL();if($('#dS').open)$('#dS').close();$('#dTF').showModal()}
+ if(sid)f.istasyon.value=sid;setKat();f.acilis.value=nowL();
+ if(tid){const t=S.tickets.get(tid);f.istasyon.value=t.istasyon;f.tur.value=t.tur;setKat();for(const k of['acilis','kanal','bildiren','kategori','oncelik','atanan','aciklama'])if(t[k]!=null)f[k].value=t[k]}
+ if($('#dS').open)$('#dS').close();if($('#dT').open)$('#dT').close();$('#dTF').showModal()}
 $('#bNewT').addEventListener('click',()=>openTF());
 $('#sNewT').addEventListener('click',()=>openTF(curS));
 fT.tur.addEventListener('change',()=>{if(fT.tur.value==='Bakım'){fT.kategori.value='Periyodik bakım';fT.kanal.value='Planlı bakım'}});
-fT.addEventListener('submit',async e=>{e.preventDefault();const f=e.target;const id=uid();
- const t={no:tno(),tur:f.tur.value,istasyon:f.istasyon.value,acilis:f.acilis.value,kanal:f.kanal.value,bildiren:f.bildiren.value.trim(),kategori:f.kategori.value,oncelik:f.oncelik.value,atanan:f.atanan.value.trim(),aciklama:f.aciklama.value.trim(),mudahaleler:[],kapanis:'',cozumTipi:''};
+fT.addEventListener('submit',async e=>{e.preventDefault();const f=e.target;
+ if(f.tid.value){const id=f.tid.value,o=S.tickets.get(id);if(!o)return;const t={...o};for(const k of['istasyon','tur','acilis','kanal','kategori','oncelik'])t[k]=f[k].value;for(const k of['bildiren','atanan','aciklama'])t[k]=f[k].value.trim();if(t.durum==='Açık'&&t.atanan)t.durum='Atandı';
+  try{await save('tickets',id,t);$('#dTF').close();toast('Kayıt güncellendi');openT(id)}catch(e){}return}
+ const id=uid();
+ const t={no:tno(),acan:me,tur:f.tur.value,istasyon:f.istasyon.value,acilis:f.acilis.value,kanal:f.kanal.value,bildiren:f.bildiren.value.trim(),kategori:f.kategori.value,oncelik:f.oncelik.value,atanan:f.atanan.value.trim(),aciklama:f.aciklama.value.trim(),mudahaleler:[],kapanis:'',cozumTipi:''};
  t.durum=t.atanan?'Atandı':'Açık';
  try{await save('tickets',id,t);$('#dTF').close();toast(t.no+' açıldı');openT(id)}catch(e){}});
 
 /* csv */
 $('#bCsv').addEventListener('click',async()=>{
- const H=['Kayıt no','Tür','Açılış','Cihaz türü','Cihaz seri no','Model','Müşteri','Konum','Kanal','Bildiren','Kategori','Öncelik','Durum','Atanan','Açıklama','Çözüm tipi','Kapanış','Çözüm süresi (saat)','Müdahale sayısı','Yapılan işlemler','Değişen parçalar'];
+ const H=['Kayıt no','Tür','Açılış','Cihaz türü','Cihaz seri no','Model','Müşteri','Konum','Kanal','Bildiren','Kategori','Öncelik','Durum','Atanan','Açıklama','Çözüm tipi','Kapanış','Çözüm süresi (saat)','Müdahale sayısı','Yapılan işlemler','Değişen parçalar','Kaydı açan'];
  const c=v=>{v=String(v??'');return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
  const R=tickets().sort((a,b)=>String(a.acilis).localeCompare(String(b.acilis))).map(t=>{const s=st(t.istasyon),M=t.mudahaleler||[];const h=t.kapanis?((ms(t.kapanis)-ms(t.acilis))/36e5).toFixed(1).replace('.',','):'';
-  return [t.no,t.tur,t.acilis.replace('T',' '),ctOf(s),s.seri,s.model,s.musteri,s.adres,t.kanal,t.bildiren,t.kategori,t.oncelik,t.durum,t.atanan,t.aciklama,t.cozumTipi,(t.kapanis||'').replace('T',' '),h,M.length,M.map(m=>m.tarih.replace('T',' ')+' '+m.tip+' ('+m.teknisyen+'): '+m.islem).join(' | '),M.flatMap(m=>(m.parcalar||[]).map(p=>p.ad+' '+(p.eskiSeri||'?')+' → '+(p.yeniSeri||'?'))).join(' | ')].map(c).join(';')});
+  return [t.no,t.tur,t.acilis.replace('T',' '),ctOf(s),s.seri,s.model,s.musteri,s.adres,t.kanal,t.bildiren,t.kategori,t.oncelik,t.durum,t.atanan,t.aciklama,t.cozumTipi,(t.kapanis||'').replace('T',' '),h,M.length,M.map(m=>m.tarih.replace('T',' ')+' '+m.tip+' ('+m.teknisyen+'): '+m.islem).join(' | '),M.flatMap(m=>(m.parcalar||[]).map(p=>p.ad+' '+(p.eskiSeri||'?')+' → '+(p.yeniSeri||'?'))).join(' | '),t.acan].map(c).join(';')});
  const data='﻿'+[H.join(';'),...R].join('\r\n');
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));a.download='servis-kayitlari-'+today()+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);return;
- try{await navigator.clipboard.writeText(data.slice(1));toast('CSV panoya kopyalandı; Excel’e yapıştırabilirsiniz')}catch(e){toast('İndirme bu görünümde kullanılamıyor')}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));a.download='servis-kayitlari-'+today()+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast('CSV dosyası indirildi');
 });
 
 /* data */
@@ -460,7 +530,7 @@ async function loadAll(){
 }
 function onChange(col,p){const m=S[col];if(p.eventType==='DELETE')m.delete(p.old.id);else m.set(p.new.id,p.new.data);renderAll()}
 async function enter(session){
- $('#who').textContent=session.user.email;$('#bOut').hidden=false;if($('#login').open)$('#login').close();
+ me=session.user.email||'';$('#who').textContent=me;$('#bOut').hidden=false;$('#bPw').hidden=false;if($('#login').open)$('#login').close();
  await loadAll();
  if(!live)live=sb.channel('servis').on('postgres_changes',{event:'*',schema:'public',table:'stations'},p=>onChange('stations',p)).on('postgres_changes',{event:'*',schema:'public',table:'tickets'},p=>onChange('tickets',p)).subscribe();
 }
@@ -470,6 +540,12 @@ $('#fL').addEventListener('submit',async e=>{e.preventDefault();const f=e.target
  f.querySelector('button').disabled=false;
  if(error){$('#lErr').textContent='Giriş yapılamadı: e-posta veya şifre hatalı.';return}
  f.password.value='';enter(data.session)});
+$('#bPw').addEventListener('click',()=>{$('#fPw').reset();$('#pwErr').textContent='';$('#dPw').showModal()});
+$('#fPw').addEventListener('submit',async e=>{e.preventDefault();const f=e.target;$('#pwErr').textContent='';
+ if(f.p1.value!==f.p2.value){$('#pwErr').textContent='İki şifre aynı değil.';return}
+ const{error}=await sb.auth.updateUser({password:f.p1.value});
+ if(error){$('#pwErr').textContent='Şifre değiştirilemedi: '+(/weak|short|least/i.test(error.message)?'şifre çok zayıf.':/different|same/i.test(error.message)?'yeni şifre eskisiyle aynı olamaz.':error.message);return}
+ $('#dPw').close();toast('Şifreniz değiştirildi')});
 $('#bOut').addEventListener('click',async()=>{await sb.auth.signOut();location.reload()});
 async function start(){
  if(!window.supabase||!cfg.url||!cfg.key){setNote('Ayar eksik: config.js dosyasına Supabase adresi ve anahtarı girilmeli.');return}
