@@ -11,6 +11,12 @@
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4f6f9,#0e1014);--card:light-dark(#fff,#161920);--ink:light-dark(#101828,#e7e9ee);--mut:light-dark(#667085,#98a1b0);--line:light-dark(#e4e7ec,#272b34);--soft:light-dark(#f8f9fb,#1c2028);--pri:light-dark(#1f4fd1,#5b85ff);--pris:light-dark(#eef3ff,#1b2645);--red:#d92d20;--blue:#2563eb;--amber:#f59e0b;--green:#12a150;--grey:#98a2b3;--sh:0 1px 2px rgba(16,24,40,.05)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-bg=beyaz]{--bg:light-dark(#ffffff,#0b0c0f)}
+:root[data-bg=mavi]{--bg:light-dark(#eaf0fa,#0c1322)}
+:root[data-bg=yesil]{--bg:light-dark(#eaf4ee,#0b1712)}
+:root[data-bg=bej]{--bg:light-dark(#f5f1ea,#16130e)}
+:root[data-bg=mor]{--bg:light-dark(#f1eef9,#140f22)}
+:root[data-bg=koyugri]{--bg:light-dark(#e4e7ec,#1a1d24)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3{font-weight:600;line-height:1.25;margin:0;letter-spacing:-.01em}
@@ -25,6 +31,7 @@ pre,.scroll{overflow-x:auto}small{display:block;color:var(--mut);font-size:12.5p
 @media(max-width:600px){input,select,textarea{font-size:16px!important}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding:10px 14px}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:8em!important;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:12.5px}.stack td:empty{display:none}.stack tbody tr{border-bottom:1px solid var(--line)}}
 .s0{--sb:light-dark(#fef3f2,#3a1714);--sf:light-dark(#b42318,#ff9a8f)}.s1{--sb:light-dark(#eef4ff,#1a2547);--sf:light-dark(#3538cd,#9fb3ff)}.s2{--sb:light-dark(#fffaeb,#3a2a0c);--sf:light-dark(#b54708,#fdb022)}.s3{--sb:light-dark(#f4f3ff,#2a2150);--sf:light-dark(#5925dc,#b9a5ff)}.s4{--sb:light-dark(#eff8ff,#0f2b45);--sf:light-dark(#175cd3,#7cc0ff)}.s5{--sb:light-dark(#ecfdf3,#0f2f20);--sf:light-dark(#067647,#5fd69a)}.s6{--sb:light-dark(#f2f4f7,#232731);--sf:light-dark(#475467,#a9b1bf)}
 </style>
+<script>try{const a=JSON.parse(localStorage.getItem('st-gorunum')||'{}');if(a.tema)document.documentElement.dataset.theme=a.tema;if(a.bg)document.documentElement.dataset.bg=a.bg}catch(e){}</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -44,7 +51,7 @@ pre,.scroll{overflow-x:auto}small{display:block;color:var(--mut);font-size:12.5p
 .me{margin-top:auto;border-top:1px solid var(--line);padding:14px 6px 0;display:flex;gap:10px;align-items:center}
 .av{width:34px;height:34px;border-radius:50%;background:var(--soft);border:1px solid var(--line);display:grid;place-items:center;font-weight:600;color:var(--mut);flex:none;text-transform:uppercase}
 .me #who{display:block;font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.me .lk{display:flex;gap:12px}
+.me .lk{display:flex;flex-wrap:wrap;gap:0 12px}.me .lk button{flex:none}
 .me .lk button{min-height:24px;padding:0;border:0;background:none;box-shadow:none;color:var(--mut);font-weight:500;font-size:12.5px}
 .me .lk button:hover{color:var(--pri)}
 .content{padding:24px clamp(16px,3vw,36px) 48px;max-width:1360px;width:100%}
@@ -61,7 +68,7 @@ pre,.scroll{overflow-x:auto}small{display:block;color:var(--mut);font-size:12.5p
   <a href="#cihazlar" data-v="cihazlar"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M13 7l-3 5h4l-3 5"/></svg>Cihazlar<em id="nDev"></em></a>
   <a href="#raporlar" data-v="raporlar"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Raporlar</a>
  </nav>
- <div class="me"><div class="av" id="av">?</div><div style="min-width:0"><span id="who"></span><span class="lk"><button id="bPw" type="button" hidden>Şifre değiştir</button><button id="bOut" type="button" hidden>Çıkış yap</button></span></div></div>
+ <div class="me"><div class="av" id="av">?</div><div style="min-width:0"><span id="who"></span><span class="lk"><button id="bLook" type="button">Görünüm</button><button id="bPw" type="button" hidden>Şifre değiştir</button><button id="bOut" type="button" hidden>Çıkış yap</button></span></div></div>
 </aside>
 
 <div class="content">
@@ -285,6 +292,24 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
  </div>
 </dialog>
 
+<dialog id="dLook" style="width:min(460px,calc(100vw - 20px))">
+ <div class="dh"><h2>Görünüm</h2><button class="x" type="button" data-close aria-label="Kapat">×</button></div>
+ <div class="db">
+  <div class="lk2"><b>Tema</b><div class="seg" id="segTema"><button type="button" data-v="">Sistem</button><button type="button" data-v="light">Açık</button><button type="button" data-v="dark">Koyu</button></div></div>
+  <div class="lk2"><b>Arka plan rengi</b><div class="sw" id="swBg"></div></div>
+  <p class="k" style="font-size:13px;margin:4px 0 0">Seçiminiz bu tarayıcıda hatırlanır; diğer kullanıcıları etkilemez.</p>
+ </div>
+</dialog>
+<style>
+.lk2{margin-bottom:20px}.lk2>b{display:block;font-weight:600;margin-bottom:8px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;padding:3px;background:var(--soft);gap:2px}
+.seg button{border:0;box-shadow:none;background:transparent;min-height:34px;padding:0 16px;color:var(--mut);font-weight:500}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:var(--sh);font-weight:600}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.sw button{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:auto;padding:8px 6px;font-weight:500;font-size:12.5px;box-shadow:none}
+.sw i{display:block;width:100%;height:34px;border-radius:6px;border:1px solid var(--line)}
+.sw button[aria-pressed=true]{border-color:var(--pri);box-shadow:0 0 0 2px var(--pris);color:var(--pri)}
+</style>
 <dialog id="dPw">
  <div class="dh"><h2>Şifre değiştir</h2><button class="x" type="button" data-close aria-label="Kapat">×</button></div>
  <div class="db">
@@ -401,14 +426,14 @@ function renderTickets(){
  const byNew=(a,b)=>String(b.acilis).localeCompare(String(a.acilis));
  const SORT={yeni:byNew,eski:(a,b)=>-byNew(a,b),oncelik:(a,b)=>(ONC.indexOf(b.oncelik)-ONC.indexOf(a.oncelik))||byNew(a,b),bekleyen:(a,b)=>(isOpen(b)-isOpen(a))||-byNew(a,b)};
  const arr=tickets().filter(t=>(!fd||(fd==='acik'?isOpen(t):fd==='gec'?late(t):t.durum===fd))&&(!ft||t.tur===ft)&&(!fc||ctOf(st(t.istasyon))===fc)&&(!fa||t.atanan===fa)&&match(t,q)).sort(SORT[so]||byNew);
- if(!arr.length){tb.innerHTML=`<tr><td colspan="8" class="empty">${S.tickets.size?'Filtreye uyan kayıt yok.':S.stations.size?'Henüz kayıt yok. “+ Yeni arıza / bakım” ile ilk kaydı açın.':'Henüz kayıt yok. Önce “+ Cihaz” ile bir şarj istasyonu ya da batarya ekleyin, sonra arıza açın.'}</td></tr>`;return}
+ if(!arr.length){tb.innerHTML=`<tr><td colspan="8" class="empty">${S.tickets.size?'Filtreye uyan kayıt yok.':S.stations.size?'Henüz kayıt yok. “+ Yeni kayıt” ile ilk kaydı açın.':'Henüz kayıt yok. Önce “Cihaz ekle” ile bir şarj istasyonu ya da batarya ekleyin, sonra arıza açın.'}</td></tr>`;return}
  tb.innerHTML=arr.map(t=>{const s=st(t.istasyon);return `<tr data-id="${esc(t.id)}" tabindex="0" title="${esc(t.no)}"><td><b>${esc(s.adres||'Konum girilmemiş')}</b><small>${esc(t.tur)}</small></td><td>${fmt(t.acilis)}<small${late(t)?' class="sla"':''}>${esc(ageTxt(t))}</small></td><td>${esc(s.seri)}<small>${esc(ctOf(s)==='Şarj istasyonu'?'Şarj ist.':'Batarya')}${s.musteri?' · '+esc(s.musteri):''}</small></td><td>${esc(t.kategori)}</td><td><span class="pr ${esc(t.oncelik)}">${esc(t.oncelik)}</span></td><td>${pill(t.durum)}</td><td>${esc(t.atanan||'—')}</td><td>${(t.mudahaleler||[]).length}</td></tr>`}).join('');
 }
 function renderStations(){
  const sb=$('#sb');if(!got.stations)return;
  const q=$('#qs').value.trim().toLocaleLowerCase('tr'),fc=$('#fST').value,T=tickets();
  const arr=[...S.stations].map(([id,s])=>({id,...s})).filter(s=>(!fc||ctOf(s)===fc)&&(!q||[s.seri,s.model,s.musteri,s.adres].join(' ').toLocaleLowerCase('tr').includes(q))).sort((a,b)=>String(a.seri).localeCompare(String(b.seri),'tr'));
- if(!arr.length){sb.innerHTML=`<tr><td colspan="9" class="empty">${S.stations.size?'Aramaya uyan cihaz yok.':'Henüz cihaz yok. “+ Cihaz” ile şarj istasyonu ya da batarya ekleyin.'}</td></tr>`;return}
+ if(!arr.length){sb.innerHTML=`<tr><td colspan="9" class="empty">${S.stations.size?'Aramaya uyan cihaz yok.':'Henüz cihaz yok. “Cihaz ekle” ile şarj istasyonu ya da batarya ekleyin.'}</td></tr>`;return}
  sb.innerHTML=arr.map(s=>{const my=T.filter(t=>t.istasyon===s.id);const op=my.filter(t=>!KAPALI.includes(t.durum)).length;const last=my.map(t=>t.acilis).sort().pop();
   const g=s.garanti?(s.garanti>=today()?'Devam ediyor':'Bitti'):'—';
   return `<tr data-id="${esc(s.id)}" tabindex="0"><td><b>${esc(s.seri)}</b><small>${esc(cap(s))}</small></td><td>${esc(ctOf(s))}</td><td>${esc(s.model||'—')}</td><td>${esc(s.musteri||'—')}</td><td>${esc(s.adres||'—')}</td><td>${esc(g)}</td><td>${my.length}</td><td>${op?`<b style="color:var(--red)">${op}</b>`:'0'}</td><td>${last?fmt(last):'—'}</td></tr>`}).join('');
@@ -588,6 +613,15 @@ $('#fL').addEventListener('submit',async e=>{e.preventDefault();const f=e.target
  f.querySelector('button').disabled=false;
  if(error){$('#lErr').textContent='Giriş yapılamadı: e-posta veya şifre hatalı.';return}
  f.password.value='';enter(data.session)});
+const BGS=[['','Gri (varsayılan)','#f4f6f9','#0e1014'],['beyaz','Beyaz','#ffffff','#0b0c0f'],['koyugri','Koyu gri','#e4e7ec','#1a1d24'],['mavi','Mavi','#eaf0fa','#0c1322'],['yesil','Yeşil','#eaf4ee','#0b1712'],['bej','Bej','#f5f1ea','#16130e'],['mor','Mor','#f1eef9','#140f22']];
+const look=()=>{try{return JSON.parse(localStorage.getItem('st-gorunum')||'{}')}catch(e){return{}}};
+function applyLook(a){const r=document.documentElement;if(a.tema)r.dataset.theme=a.tema;else delete r.dataset.theme;if(a.bg)r.dataset.bg=a.bg;else delete r.dataset.bg;try{localStorage.setItem('st-gorunum',JSON.stringify(a))}catch(e){}paintLook()}
+function paintLook(){const a=look(),dark=document.documentElement.dataset.theme==='dark'||(!document.documentElement.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);
+ for(const b of document.querySelectorAll('#segTema button'))b.setAttribute('aria-pressed',String((a.tema||'')===b.dataset.v));
+ $('#swBg').innerHTML=BGS.map(([v,n,l,d])=>`<button type="button" data-v="${v}" aria-pressed="${(a.bg||'')===v}"><i style="background:${dark?d:l}"></i>${n}</button>`).join('')}
+$('#segTema').addEventListener('click',e=>{const b=e.target.closest('button');if(b)applyLook({...look(),tema:b.dataset.v})});
+$('#swBg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)applyLook({...look(),bg:b.dataset.v})});
+$('#bLook').addEventListener('click',()=>{paintLook();$('#dLook').showModal()});
 $('#bPw').addEventListener('click',()=>{$('#fPw').reset();$('#pwErr').textContent='';$('#dPw').showModal()});
 $('#fPw').addEventListener('submit',async e=>{e.preventDefault();const f=e.target;$('#pwErr').textContent='';
  if(f.p1.value!==f.p2.value){$('#pwErr').textContent='İki şifre aynı değil.';return}
